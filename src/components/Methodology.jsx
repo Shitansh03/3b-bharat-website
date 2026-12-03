@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef, useCallback, Component } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   User,
@@ -87,11 +87,66 @@ if (typeof window !== "undefined") {
 }
 
 /**
+ * Error boundary to prevent unexpected third-party media/YouTube script errors
+ * from unmounting the entire presentation screen.
+ */
+class MethodologyErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: "" };
+  }
+
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message || "Unexpected media playback error",
+    };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("[Methodology ErrorBoundary]:", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-stone-100 dark:bg-black text-gray-900 dark:text-white px-4 text-center">
+          <AlertTriangle className="w-10 h-10 text-amber-500 mb-3" />
+          <h2 className="text-lg font-bold mb-1">Presentation Player Interrupted</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mb-4">
+            {this.state.errorMessage}
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false, errorMessage: "" })}
+            className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-md cursor-pointer"
+          >
+            Reload Presentation
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const isYouTubePlayerAlive = (player) => {
+  if (!player) return false;
+  try {
+    const iframe = typeof player.getIframe === "function" ? player.getIframe() : null;
+    return Boolean(iframe && iframe.isConnected);
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Dedicated YouTube Slide Player for "Our Approach"
- * Embedded seamlessly in the exact same container with full playback, mute, and timer synchronization.
+ * Keeps a single YT.Player iframe alive across YouTube slide transitions using loadVideoById,
+ * and strictly guards ytPlayerRef assignment/teardown to prevent www-widgetapi null-src crashes.
  */
 const YouTubeSlidePlayer = ({
-  slide,
+  slideKey,
   youtubeId,
   isPaused,
   isMuted,
@@ -103,8 +158,23 @@ const YouTubeSlidePlayer = ({
 }) => {
   const wrapperRef = useRef(null);
   const playerInstanceRef = useRef(null);
+  const pendingPlayerRef = useRef(null);
   const timeIntervalRef = useRef(null);
+  const isPlayerReadyRef = useRef(false);
+  const hasCreatedRef = useRef(false);
+  const initialSlideKeyRef = useRef(slideKey);
+  const latestYoutubeIdRef = useRef(youtubeId);
+  const isPausedRef = useRef(isPaused);
+  const isMutedRef = useRef(isMuted);
+  const callbacksRef = useRef({ onDuration, onTimeUpdate, onPlayStateChange, onEnded });
   const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    latestYoutubeIdRef.current = youtubeId;
+    isPausedRef.current = isPaused;
+    isMutedRef.current = isMuted;
+    callbacksRef.current = { onDuration, onTimeUpdate, onPlayStateChange, onEnded };
+  });
 
   // Load YouTube IFrame API script once globally
   useEffect(() => {
@@ -119,19 +189,42 @@ const YouTubeSlidePlayer = ({
     }
   }, []);
 
-  // Initialize YouTube Player instance
+  // Initialize a single YouTube Player instance on mount and clean it up cleanly on unmount
   useEffect(() => {
     let isCancelled = false;
+    let checkInterval = null;
+    hasCreatedRef.current = false;
+
+    const clearTimer = () => {
+      if (timeIntervalRef.current) {
+        clearInterval(timeIntervalRef.current);
+        timeIntervalRef.current = null;
+      }
+    };
+
+    const safeDestroyPlayer = (instance) => {
+      if (!instance) return;
+      if (ytPlayerRef && ytPlayerRef.current === instance) {
+        ytPlayerRef.current = null;
+      }
+      try {
+        const iframe = typeof instance.getIframe === "function" ? instance.getIframe() : null;
+        if (iframe && iframe.parentNode) {
+          instance.destroy();
+        }
+      } catch {
+        // Ignore teardown errors on already-detached YouTube iframes
+      }
+    };
 
     const createPlayer = () => {
-      if (isCancelled || !wrapperRef.current || !window.YT || !window.YT.Player) return;
-
-      // Clean up previous instance
-      if (playerInstanceRef.current) {
-        try {
-          playerInstanceRef.current.destroy();
-        } catch (e) { }
-        playerInstanceRef.current = null;
+      if (isCancelled || hasCreatedRef.current || !wrapperRef.current || !window.YT || !window.YT.Player) {
+        return;
+      }
+      hasCreatedRef.current = true;
+      if (checkInterval) {
+        clearInterval(checkInterval);
+        checkInterval = null;
       }
 
       // Re-create inner DOM node so YouTube iframe replacement doesn't break React DOM
@@ -140,9 +233,11 @@ const YouTubeSlidePlayer = ({
       playerDiv.className = "w-full h-full";
       wrapperRef.current.appendChild(playerDiv);
 
+      const initialVideoId = latestYoutubeIdRef.current;
+
       try {
         const player = new window.YT.Player(playerDiv, {
-          videoId: youtubeId,
+          videoId: initialVideoId,
           width: "100%",
           height: "100%",
           playerVars: {
@@ -160,10 +255,15 @@ const YouTubeSlidePlayer = ({
           },
           events: {
             onReady: (event) => {
-              if (isCancelled) return;
-              setIsReady(true);
+              if (isCancelled) {
+                safeDestroyPlayer(event.target);
+                return;
+              }
+              isPlayerReadyRef.current = true;
               playerInstanceRef.current = event.target;
+              pendingPlayerRef.current = null;
               if (ytPlayerRef) ytPlayerRef.current = event.target;
+              setIsReady(true);
 
               try {
                 event.target.loadModule?.("captions");
@@ -171,57 +271,77 @@ const YouTubeSlidePlayer = ({
                 if (tracks && tracks.length > 0) {
                   event.target.setOption?.("captions", "track", tracks[0]);
                 }
-              } catch (e) { }
-
-              if (isMuted) {
-                event.target.mute();
-              } else {
-                event.target.unMute();
+              } catch {
+                // Captions module may not be available for this video
               }
 
-              const dur = event.target.getDuration?.();
-              if (dur && !isNaN(dur) && dur > 0) {
-                onDuration(Math.ceil(dur));
+              // If user switched slides while player was initializing, load the latest video
+              const activeTargetId = latestYoutubeIdRef.current;
+              if (activeTargetId && activeTargetId !== initialVideoId) {
+                try {
+                  event.target.loadVideoById?.(activeTargetId);
+                } catch {
+                  // Ignore if video load fails during rapid switch
+                }
               }
 
-              if (!isPaused) {
-                event.target.playVideo();
-              } else {
-                event.target.pauseVideo();
+              try {
+                if (isMutedRef.current) {
+                  event.target.mute?.();
+                } else {
+                  event.target.unMute?.();
+                }
+
+                const dur = event.target.getDuration?.();
+                if (dur && !isNaN(dur) && dur > 0) {
+                  callbacksRef.current.onDuration?.(Math.ceil(dur));
+                }
+
+                if (!isPausedRef.current) {
+                  event.target.playVideo?.();
+                } else {
+                  event.target.pauseVideo?.();
+                }
+              } catch {
+                // Ignore transient player state errors on ready
               }
             },
             onStateChange: (event) => {
               if (isCancelled) return;
               // YT.PlayerState: -1 (UNSTARTED), 0 (ENDED), 1 (PLAYING), 2 (PAUSED), 3 (BUFFERING), 5 (CUED)
               if (event.data === 0) {
-                if (timeIntervalRef.current) clearInterval(timeIntervalRef.current);
-                onEnded();
+                clearTimer();
+                callbacksRef.current.onEnded?.();
               } else if (event.data === 1) {
-                onPlayStateChange(false);
-                const dur = event.target.getDuration?.();
-                if (dur && !isNaN(dur) && dur > 0) {
-                  onDuration(Math.ceil(dur));
+                callbacksRef.current.onPlayStateChange?.(false);
+                try {
+                  const dur = event.target.getDuration?.();
+                  if (dur && !isNaN(dur) && dur > 0) {
+                    callbacksRef.current.onDuration?.(Math.ceil(dur));
+                  }
+                } catch {
+                  // Ignore duration lookup failure
                 }
-                if (timeIntervalRef.current) clearInterval(timeIntervalRef.current);
+                clearTimer();
                 timeIntervalRef.current = setInterval(() => {
-                  if (isCancelled) return;
+                  if (isCancelled || !isYouTubePlayerAlive(event.target)) return;
                   try {
                     const cur = event.target.getCurrentTime?.() || 0;
                     const total = event.target.getDuration?.() || 0;
-                    onTimeUpdate(cur, total);
-                  } catch (e) { }
+                    callbacksRef.current.onTimeUpdate?.(cur, total);
+                  } catch {
+                    // Ignore polling error during player transition
+                  }
                 }, 250);
               } else if (event.data === 2) {
-                if (timeIntervalRef.current) clearInterval(timeIntervalRef.current);
-                onPlayStateChange(true);
+                clearTimer();
+                callbacksRef.current.onPlayStateChange?.(true);
               }
             },
           },
         });
 
-        // Store immediately in refs
-        playerInstanceRef.current = player;
-        if (ytPlayerRef) ytPlayerRef.current = player;
+        pendingPlayerRef.current = player;
       } catch (err) {
         console.warn("[YouTube Player] Error initializing player:", err);
       }
@@ -236,61 +356,93 @@ const YouTubeSlidePlayer = ({
         createPlayer();
       };
 
-      const checkInterval = setInterval(() => {
+      checkInterval = setInterval(() => {
         if (window.YT && window.YT.Player) {
-          clearInterval(checkInterval);
           createPlayer();
         }
       }, 100);
-
-      return () => {
-        isCancelled = true;
-        clearInterval(checkInterval);
-        if (timeIntervalRef.current) clearInterval(timeIntervalRef.current);
-        if (playerInstanceRef.current) {
-          try {
-            playerInstanceRef.current.destroy();
-          } catch (e) { }
-        }
-      };
     }
 
     return () => {
       isCancelled = true;
-      if (timeIntervalRef.current) clearInterval(timeIntervalRef.current);
-      if (playerInstanceRef.current) {
-        try {
-          playerInstanceRef.current.destroy();
-        } catch (e) { }
-        playerInstanceRef.current = null;
+      isPlayerReadyRef.current = false;
+      if (checkInterval) {
+        clearInterval(checkInterval);
+        checkInterval = null;
       }
+      clearTimer();
+
+      const activeInstance = playerInstanceRef.current || pendingPlayerRef.current;
+      playerInstanceRef.current = null;
+      pendingPlayerRef.current = null;
+      if (ytPlayerRef) {
+        ytPlayerRef.current = null;
+      }
+      safeDestroyPlayer(activeInstance);
     };
-  }, [youtubeId]);
+  }, [ytPlayerRef]);
+
+  // Switch videos seamlessly inside the existing iframe whenever slideKey changes
+  useEffect(() => {
+    if (initialSlideKeyRef.current === slideKey) {
+      return;
+    }
+    initialSlideKeyRef.current = slideKey;
+
+    const player = playerInstanceRef.current;
+    if (!isPlayerReadyRef.current || !isYouTubePlayerAlive(player) || !youtubeId) {
+      return;
+    }
+
+    if (timeIntervalRef.current) {
+      clearInterval(timeIntervalRef.current);
+      timeIntervalRef.current = null;
+    }
+
+    try {
+      if (isMutedRef.current) {
+        player.mute?.();
+      } else {
+        player.unMute?.();
+      }
+      if (isPausedRef.current) {
+        player.cueVideoById?.(youtubeId);
+      } else {
+        player.loadVideoById?.(youtubeId);
+      }
+    } catch (err) {
+      console.warn("[YouTube Player] Error switching video:", err?.message || err);
+    }
+  }, [slideKey, youtubeId]);
 
   // Synchronize play / pause with global presentation state
   useEffect(() => {
     const player = playerInstanceRef.current;
-    if (!player) return;
+    if (!isPlayerReadyRef.current || !isYouTubePlayerAlive(player)) return;
     try {
       if (isPaused) {
         player.pauseVideo?.();
       } else {
         player.playVideo?.();
       }
-    } catch (e) { }
+    } catch {
+      // Ignore play/pause error if player is resetting
+    }
   }, [isPaused]);
 
   // Synchronize mute / unmute with global presentation state
   useEffect(() => {
     const player = playerInstanceRef.current;
-    if (!player) return;
+    if (!isPlayerReadyRef.current || !isYouTubePlayerAlive(player)) return;
     try {
       if (isMuted) {
         player.mute?.();
       } else {
         player.unMute?.();
       }
-    } catch (e) { }
+    } catch {
+      // Ignore mute/unmute error if player is resetting
+    }
   }, [isMuted]);
 
   return (
@@ -399,6 +551,17 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
   const hlsRef = useRef(null);
   const audioRef = useRef(null);
 
+  // Safe wrapper for any YT.Player API call so stale/detached iframes never crash React
+  const callYtPlayer = useCallback((fn) => {
+    const player = ytPlayerRef.current;
+    if (!isYouTubePlayerAlive(player)) return;
+    try {
+      fn(player);
+    } catch (err) {
+      console.warn("[YouTube Player] Ignored stale player call:", err?.message || err);
+    }
+  }, []);
+
   // Dedicated Video playback and timeline seekbar state
   const [videoProgress, setVideoProgress] = useState({ currentTime: 0, duration: 0 });
   const [isSeeking, setIsSeeking] = useState(false);
@@ -425,15 +588,13 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
     seekLockUntilRef.current = Date.now() + 1200;
     setVideoProgress((prev) => ({ ...prev, currentTime: time }));
 
-    if (isCurrentSlideYouTube && ytPlayerRef.current) {
-      try {
-        ytPlayerRef.current.seekTo?.(time, true);
+    if (isCurrentSlideYouTube) {
+      callYtPlayer((player) => {
+        player.seekTo?.(time, true);
         if (!isPaused) {
-          ytPlayerRef.current.playVideo?.();
+          player.playVideo?.();
         }
-      } catch (err) {
-        console.warn("[YouTube Seek Error]:", err);
-      }
+      });
     } else if (videoRef.current) {
       try {
         videoRef.current.currentTime = time;
@@ -442,33 +603,29 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
         }
       } catch (err) { }
     }
-  }, [isCurrentSlideYouTube, isPaused]);
+  }, [isCurrentSlideYouTube, isPaused, callYtPlayer]);
 
   const toggleCaptions = useCallback(() => {
-    const player = ytPlayerRef.current;
-    if (isCurrentSlideYouTube && player) {
-      try {
-        if (isCaptionsOn) {
-          try { player.unloadModule?.("captions"); } catch (e) { }
-          try { player.setOption?.("captions", "track", {}); } catch (e) { }
-          setIsCaptionsOn(false);
-        } else {
-          try { player.loadModule?.("captions"); } catch (e) { }
-          try {
-            const trackList = player.getOption?.("captions", "trackList");
-            if (trackList && trackList.length > 0) {
-              player.setOption?.("captions", "track", trackList[0]);
-            } else {
-              player.setOption?.("captions", "track", { languageCode: "en" });
-            }
-          } catch (e) { }
-          setIsCaptionsOn(true);
-        }
-      } catch (e) {
-        setIsCaptionsOn((prev) => !prev);
+    if (!isCurrentSlideYouTube) return;
+    callYtPlayer((player) => {
+      if (isCaptionsOn) {
+        try { player.unloadModule?.("captions"); } catch (e) { }
+        try { player.setOption?.("captions", "track", {}); } catch (e) { }
+        setIsCaptionsOn(false);
+      } else {
+        try { player.loadModule?.("captions"); } catch (e) { }
+        try {
+          const trackList = player.getOption?.("captions", "trackList");
+          if (trackList && trackList.length > 0) {
+            player.setOption?.("captions", "track", trackList[0]);
+          } else {
+            player.setOption?.("captions", "track", { languageCode: "en" });
+          }
+        } catch (e) { }
+        setIsCaptionsOn(true);
       }
-    }
-  }, [isCurrentSlideYouTube, isCaptionsOn]);
+    });
+  }, [isCurrentSlideYouTube, isCaptionsOn, callYtPlayer]);
 
   const handleVideoMouseMove = useCallback(() => {
     setIsVideoControlsVisible(true);
@@ -639,14 +796,14 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       audioRef.current.volume = effectiveVolume;
       audioRef.current.muted = isMuted;
     }
-    if (ytPlayerRef.current) {
+    callYtPlayer((player) => {
       if (isMuted) {
-        ytPlayerRef.current.mute?.();
+        player.mute?.();
       } else {
-        ytPlayerRef.current.unMute?.();
+        player.unMute?.();
       }
-    }
-  }, [isMuted, currentIndex]);
+    });
+  }, [isMuted, currentIndex, callYtPlayer]);
 
   const prevMutedRef = useRef(isMuted);
 
@@ -668,12 +825,14 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
         audioRef.current.muted = false;
         audioRef.current.play().catch(() => { });
       } else if (currentSlide.type === 2) {
-        if (isCurrentSlideYouTube && ytPlayerRef.current) {
-          ytPlayerRef.current.seekTo?.(0);
-          ytPlayerRef.current.unMute?.();
-          if (!isPaused) {
-            ytPlayerRef.current.playVideo?.();
-          }
+        if (isCurrentSlideYouTube) {
+          callYtPlayer((player) => {
+            player.seekTo?.(0);
+            player.unMute?.();
+            if (!isPaused) {
+              player.playVideo?.();
+            }
+          });
         } else if (videoRef.current) {
           videoRef.current.currentTime = 0;
           videoRef.current.muted = false;
@@ -684,7 +843,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       }
     }
     prevMutedRef.current = isMuted;
-  }, [isMuted, currentSlide, isPaused, currentIndex, isCurrentSlideYouTube]);
+  }, [isMuted, currentSlide, isPaused, currentIndex, isCurrentSlideYouTube, callYtPlayer]);
 
   // Total duration reference for the circular percentage calculation (supports video and image slides)
   const totalDuration = currentSlide.type === 2
@@ -1078,9 +1237,11 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
     setTimeLeft(duration);
 
     if (currentSlide.type === 2) {
-      if (isCurrentSlideYouTube && ytPlayerRef.current) {
-        ytPlayerRef.current.seekTo?.(0);
-        ytPlayerRef.current.playVideo?.();
+      if (isCurrentSlideYouTube) {
+        callYtPlayer((player) => {
+          player.seekTo?.(0);
+          player.playVideo?.();
+        });
       } else if (videoRef.current) {
         videoRef.current.currentTime = 0;
         videoRef.current.play().catch(() => { });
@@ -1092,7 +1253,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       audioRef.current.muted = isMuted;
       audioRef.current.play().catch(() => { });
     }
-  }, [currentSlide, isMuted, isCurrentSlideYouTube]);
+  }, [currentSlide, isMuted, isCurrentSlideYouTube, callYtPlayer]);
 
   // Proceed to next slide from completion modal
   const handleNextFromModal = useCallback(() => {
@@ -1110,8 +1271,8 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       setShowCompletionModal(false);
       setPauseTimeLeft(PAUSE_TIMER_SECONDS);
       if (currentSlide.type === 2) {
-        if (isCurrentSlideYouTube && ytPlayerRef.current) {
-          ytPlayerRef.current.playVideo?.();
+        if (isCurrentSlideYouTube) {
+          callYtPlayer((player) => player.playVideo?.());
         } else if (videoRef.current) {
           videoRef.current.play().catch(() => { });
         }
@@ -1127,15 +1288,15 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       setIsPaused(true);
       setPauseTimeLeft(PAUSE_TIMER_SECONDS);
       if (currentSlide.type === 2) {
-        if (isCurrentSlideYouTube && ytPlayerRef.current) {
-          ytPlayerRef.current.pauseVideo?.();
+        if (isCurrentSlideYouTube) {
+          callYtPlayer((player) => player.pauseVideo?.());
         } else if (videoRef.current) {
           videoRef.current.pause();
         }
       }
       // For image slides (type === 1): Audio continues playing continuously; user can only mute it manually
     }
-  }, [isPaused, currentSlide, isMuted, isCurrentSlideYouTube]);
+  }, [isPaused, currentSlide, isMuted, isCurrentSlideYouTube, callYtPlayer]);
 
   // Restart audio and ideal time from start for current image slide (triggered by the Audio Restart button)
   const handleRestartAudioAndTimer = useCallback(() => {
@@ -1948,7 +2109,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                 isCurrentSlideYouTube ? (
                   // YouTube Video Slide with Integrated Controls & Duration Tracking
                   <motion.div
-                    key={`yt-${currentIndex}-${currentYouTubeId}`}
+                    key="yt-player"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -1957,7 +2118,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                     className="w-full h-full flex items-center justify-center relative group p-0 overflow-hidden rounded-xl"
                   >
                     <YouTubeSlidePlayer
-                      slide={currentSlide}
+                      slideKey={`${currentIndex}-${currentYouTubeId}`}
                       youtubeId={currentYouTubeId}
                       isPaused={isPaused}
                       isMuted={isMuted}
@@ -2563,4 +2724,10 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
   );
 };
 
-export default Methodology;
+const MethodologyWithBoundary = (props) => (
+  <MethodologyErrorBoundary>
+    <Methodology {...props} />
+  </MethodologyErrorBoundary>
+);
+
+export default MethodologyWithBoundary;
