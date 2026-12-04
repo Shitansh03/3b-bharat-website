@@ -266,27 +266,39 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
 
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col justify-start py-0">
-      {/* Top Header Bar & Navigation - Back button on left, Title on right */}
-      <div className="flex flex-row items-center justify-between gap-3 mb-6 sm:mb-8 pb-3 border-b border-gray-200/80 dark:border-white/10">
-        <div>
+      {/* Top Header Bar & Navigation - Back button on left, Title & subtitle on right */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 sm:mb-8 pb-4 border-b border-gray-200/80 dark:border-white/10">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Back button to Tier 1 with a single clean ArrowLeft icon */}
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-300/80 dark:border-white/15 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-white hover:bg-gray-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-gray-200 dark:border-white/15 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
             title="Back to Categories"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-amber-500" />
+            <ArrowLeft className={`w-3.5 h-3.5 ${isTechnical ? "text-amber-500" : "text-emerald-500"}`} />
             <span>Back to Categories</span>
           </button>
+
+          {!isLoading && !isForceUnauthorized && cards.length > 0 && (
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border ${isTechnical
+                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>{cards.length} {cards.length === 1 ? "Playlist" : "Playlists"}</span>
+            </span>
+          )}
         </div>
 
-        <div>
-          <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight text-right">
+        <div className="sm:text-right">
+          <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight">
             {isTechnical ? (
               <>
                 Technical{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-500">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-red-500">
                   Infrastructure Modules
                 </span>
               </>
@@ -299,23 +311,29 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
               </>
             )}
           </h1>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            Select a module playlist to launch the guided step-by-step walkthrough.
+          </p>
         </div>
-
       </div>
 
       {/* Cards Grid / States */}
       {isLoading ? (
         // Skeleton Loader
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">
-          {[1, 2, 3].map((i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7 sm:gap-8 gap-y-9 w-full">
+          {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="rounded-2xl p-4 bg-white/60 dark:bg-zinc-900/60 border border-gray-200 dark:border-white/10 animate-pulse flex flex-col h-72"
+              className="rounded-2xl overflow-hidden bg-white/80 dark:bg-zinc-900/80 border border-gray-200 dark:border-white/10 animate-pulse flex flex-col w-full max-w-[252px] mx-auto"
             >
-              <div className="w-full aspect-[679/450] rounded-xl bg-gray-200 dark:bg-white/10 mb-3" />
-              <div className="w-3/4 h-5 rounded-md bg-gray-200 dark:bg-white/10 mb-2" />
-              <div className="w-full h-3 rounded-md bg-gray-200 dark:bg-white/5 mb-1" />
-              <div className="w-2/3 h-3 rounded-md bg-gray-200 dark:bg-white/5" />
+              <div className="w-full h-[128px] bg-gray-200 dark:bg-white/10" />
+              <div className="p-3.5 space-y-2">
+                <div className="w-1/3 h-2.5 rounded-md bg-gray-200 dark:bg-white/10" />
+                <div className="w-3/4 h-3.5 rounded-md bg-gray-200 dark:bg-white/10" />
+                <div className="w-full h-2.5 rounded-md bg-gray-200 dark:bg-white/5" />
+                <div className="w-5/6 h-2.5 rounded-md bg-gray-200 dark:bg-white/5" />
+                <div className="w-full h-8 rounded-lg bg-gray-200 dark:bg-white/10 mt-2" />
+              </div>
             </div>
           ))}
         </div>
@@ -332,168 +350,200 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
           </button>
         </div>
       ) : */ !isForceUnauthorized && cards.length > 0 ? (
-        // Dynamic Cards Grid: Compact, sleek, small & highly interactive and impressive
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 max-w-5xl w-full"
-        >
-          {cards.map((card) => {
-            const cardPptId = card.wph_id || card.pptId;
-            const title = card.category_name || card.title || "Methodology Presentation";
-            const description =
-              card.category_short_description ||
-              "Explore interactive 3D construction mapping, chainage analytics, and execution guidelines.";
+          // Dynamic Cards Grid: Compact, refined cards with generous spacing between them
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7 sm:gap-8 gap-y-9 sm:gap-y-10 w-full"
+          >
+            {cards.map((card, index) => {
+              const cardPptId = card.wph_id || card.pptId;
+              const title = card.category_name || card.title || "Methodology Presentation";
+              const description =
+                card.category_short_description ||
+                "Explore interactive 3D construction mapping, chainage analytics, and execution guidelines.";
+              const moduleNumber = String(index + 1).padStart(2, "0");
 
-            return (
-              <motion.div
-                key={cardPptId}
-                variants={cardVariants}
-                whileHover={{ y: -5, scale: 1.02, transition: { type: "spring", stiffness: 350, damping: 22 } }}
-                whileTap={{ scale: 0.985 }}
-                onClick={() => onSelectCard(cardPptId)}
-                className="group relative cursor-pointer rounded-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-gray-200/90 dark:border-white/10 hover:border-amber-500/80 dark:hover:border-amber-400 shadow-sm hover:shadow-lg hover:shadow-amber-500/15 transition-all duration-300 flex flex-col justify-between overflow-hidden w-full max-w-[265px]"
-              >
-                {/* Interactive Sheen Sweep Effect on Hover */}
-                <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20" />
+              return (
+                <motion.div
+                  key={cardPptId}
+                  variants={cardVariants}
+                  whileHover={{ y: -5, transition: { type: "spring", stiffness: 360, damping: 24 } }}
+                  whileTap={{ scale: 0.985 }}
+                  onClick={() => onSelectCard(cardPptId)}
+                  className={`group relative cursor-pointer rounded-2xl bg-white dark:bg-zinc-900/95 backdrop-blur-xl border shadow-[0_2px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_22px_rgba(0,0,0,0.45)] transition-all duration-300 flex flex-col justify-between overflow-hidden w-full max-w-[252px] mx-auto ${isTechnical
+                    ? "border-gray-200/90 dark:border-white/10 hover:border-amber-500/75 dark:hover:border-amber-400/70 hover:shadow-[0_16px_32px_-8px_rgba(245,158,11,0.22)]"
+                    : "border-gray-200/90 dark:border-white/10 hover:border-emerald-500/75 dark:hover:border-emerald-400/70 hover:shadow-[0_16px_32px_-8px_rgba(16,185,129,0.22)]"
+                    }`}
+                >
+                  {/* Interactive Sheen Sweep Effect on Hover */}
+                  <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20" />
 
-                <div>
-                  {/* Card Cover Thumbnail - Compact, Sleek Widescreen Height (Shortened per user request) */}
-                  <div className="relative w-full h-32 overflow-hidden rounded-t-xl bg-zinc-950 flex items-center justify-center">
-                    {card.category_image ? (
-                      <img
-                        src={card.category_image}
-                        alt={title}
-                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                          const fallback = e.currentTarget.parentElement?.querySelector(".img-fallback");
-                          if (fallback) fallback.classList.remove("hidden");
-                        }}
-                      />
-                    ) : null}
+                  <div className="flex flex-col flex-1">
+                    {/* Compact Card Cover Thumbnail - Crops YouTube 4:3 letterbox bars cleanly */}
+                    <div className="relative w-full h-[126px] sm:h-[132px] overflow-hidden bg-zinc-950 flex items-center justify-center border-b border-gray-100 dark:border-white/10">
+                      {card.category_image ? (
+                        <img
+                          src={card.category_image}
+                          alt={title}
+                          className="w-full h-full object-cover scale-[1.16] group-hover:scale-[1.22] transition-transform duration-500 ease-out"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                            const fallback = e.currentTarget.parentElement?.querySelector(".img-fallback");
+                            if (fallback) fallback.classList.remove("hidden");
+                          }}
+                        />
+                      ) : null}
 
-                    {/* Impressive Stylized Fallback if remote host fails or times out */}
-                    <div
-                      className={`img-fallback ${
-                        card.category_image ? "hidden" : "flex"
-                      } absolute inset-0 w-full h-full bg-gradient-to-br from-amber-600/25 via-orange-600/15 to-zinc-950 items-center justify-center flex-col gap-1`}
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                        <Cpu className="w-3.5 h-3.5" />
+                      {/* Stylized Fallback if remote host fails or times out */}
+                      <div
+                        className={`img-fallback ${card.category_image ? "hidden" : "flex"
+                          } absolute inset-0 w-full h-full bg-gradient-to-br from-amber-600/25 via-orange-600/15 to-zinc-950 items-center justify-center flex-col gap-1`}
+                      >
+                        <div className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                          <Cpu className="w-3.5 h-3.5" />
+                        </div>
+                        <span className="text-[9px] font-bold text-amber-300/80">3D Engineering</span>
                       </div>
-                      <span className="text-[9px] font-bold text-amber-300/80">3D Engineering</span>
-                    </div>
 
-                    {/* Gradient Overlay for Depth & Badge Readability */}
-                    <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/75 via-transparent to-black/35 pointer-events-none" />
+                      {/* Subtle Gradient Overlay for Depth & Badge Contrast */}
+                      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-black/10 to-black/30 pointer-events-none" />
 
-                    {/* Interactive Animated Play Indicator on Card Hover */}
-                    <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none bg-black/25 backdrop-blur-[1px]">
-                      <div className="relative flex items-center justify-center">
-                        <span className="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-amber-400 opacity-60" />
-                        <div className="relative w-8 h-8 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white flex items-center justify-center shadow-xl shadow-orange-500/40 transform scale-75 group-hover:scale-100 transition-transform duration-300">
-                          <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                      {/* Top-Left Compact Playlist Badge */}
+                      <div className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/15 shadow-sm">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${isTechnical ? "bg-amber-400" : "bg-emerald-400"
+                            }`}
+                        />
+                        <span className="text-[9.5px] font-mono font-bold tracking-wider text-white uppercase">
+                          Playlist {moduleNumber}
+                        </span>
+                      </div>
+
+                      {/* Interactive Animated Play Indicator on Card Hover */}
+                      <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none bg-black/30 backdrop-blur-[1.5px]">
+                        <div className="relative flex items-center justify-center">
+                          <span
+                            className={`animate-ping absolute inline-flex h-10 w-10 rounded-full opacity-55 ${isTechnical ? "bg-amber-400" : "bg-emerald-400"
+                              }`}
+                          />
+                          <div
+                            className={`relative w-10 h-10 rounded-full text-white flex items-center justify-center shadow-2xl transform scale-75 group-hover:scale-100 transition-transform duration-300 border border-white/30 ${isTechnical
+                              ? "bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 shadow-orange-500/40"
+                              : "bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 shadow-emerald-500/40"
+                              }`}
+                          >
+                            <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Card Body - Exclusively DB Data: Name & 2-3 lines of Description */}
-                  <div className="p-3.5 pt-3 pb-2.5">
-                    <h3 className="text-xs sm:text-sm font-extrabold tracking-tight text-gray-900 dark:text-white group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors leading-snug line-clamp-1 mb-1.5">
+                  {/* Compact Card Body */}
+                  <div className="p-3.5 pt-3 pb-2.5 flex-1 flex flex-col">
+                    <h3
+                      className={`text-[13.5px] font-extrabold tracking-tight text-gray-900 dark:text-white transition-colors leading-snug line-clamp-1 mb-1 ${isTechnical
+                        ? "group-hover:text-amber-600 dark:group-hover:text-amber-400"
+                        : "group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                        }`}
+                    >
                       {title}
                     </h3>
-                    {/* 2 to 3 lines of DB description as requested */}
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3">
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2">
                       {description}
                     </p>
-
                   </div>
-                </div>
+                    </div>
 
-                {/* Card Action Footer: Clean, compact CTA */}
-                <div className="px-3 pb-2.5 pt-1.5 border-t border-gray-100 dark:border-white/10">
-                  <div className="w-full py-1.5 px-3 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 group-hover:from-amber-600 group-hover:to-orange-600 shadow-sm shadow-orange-500/20 group-hover:shadow-md flex items-center justify-center gap-1 transition-all duration-200">
-                    <span>Launch</span>
-                    <ArrowRight className="w-3 h-3 transform group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </div>
+                      {/* Compact Professional Footer Action Bar */ }
+              <div className="px-3.5 py-2.5 bg-gray-50/75 dark:bg-white/[0.02] border-t border-gray-100 dark:border-white/10">
+                <span
+                  className={`inline-flex w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-250 border ${isTechnical
+                    ? "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25 group-hover:bg-gradient-to-r group-hover:from-amber-500 group-hover:to-orange-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-md group-hover:shadow-orange-500/25"
+                    : "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25 group-hover:bg-gradient-to-r group-hover:from-emerald-500 group-hover:to-teal-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-md group-hover:shadow-emerald-500/25"
+                    }`}
+                >
+                  <Play className="w-3 h-3 fill-current" />
+                  <span>Watch</span>
+                  <ArrowRight className="w-3 h-3 transform group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </div>
               </motion.div>
-            );
-          })}
-        </motion.div>
-      ) : (
-        <>
+        );
+            })}
+    </motion.div>
+  ) : (
+    <>
 
-          {/* Strategic Access Authorization Cover-Up Modal Card with Uplifting, Positive Vibe (Emerald & Teal Theme) */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="max-w-lg mx-auto my-auto p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-emerald-500/25 dark:border-emerald-500/35 shadow-2xl shadow-emerald-500/10 text-center relative overflow-hidden"
+      {/* Strategic Access Authorization Cover-Up Modal Card with Uplifting, Positive Vibe (Emerald & Teal Theme) */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="max-w-lg mx-auto my-auto p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-emerald-500/25 dark:border-emerald-500/35 shadow-2xl shadow-emerald-500/10 text-center relative overflow-hidden"
+      >
+        {/* Soft, Positive Ambient Glows (Emerald & Teal) */}
+        <div className="absolute -top-12 -right-12 w-28 h-28 bg-emerald-500/15 dark:bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -bottom-12 -left-12 w-28 h-28 bg-teal-500/15 dark:bg-teal-500/20 rounded-full blur-2xl pointer-events-none" />
+
+        {/* Positive Viewing Access Status Badge */}
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 mb-4 shadow-sm">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+          <span>Viewing Access</span>
+        </div>
+
+        {/* Radiant Positive Icon Halo */}
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-4 border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
+          <Sparkles className="w-7 h-7 text-emerald-500" />
+        </div>
+
+        {/* Polite, Courteous Heading */}
+        <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-2">
+          We're Sorry!
+        </h2>
+
+        {/* Polite Sub-heading stating authorization status clearly as requested by seniors */}
+        <p className="text-sm sm:text-base font-semibold text-gray-800 dark:text-gray-100 mb-2">
+          You are not authorized to view this page.
+        </p>
+
+        {/* Polite, Courteous Body Message */}
+        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6 max-w-md mx-auto">
+          We sincerely apologize for the inconvenience. Kindly connect with us to request viewing access, or return to explore other available categories.
+        </p>
+
+        {/* Action Buttons: Back to Categories & Connect with us in Positive Vibrant Colors */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-300/80 dark:border-white/15 hover:border-emerald-500/40 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
           >
-            {/* Soft, Positive Ambient Glows (Emerald & Teal) */}
-            <div className="absolute -top-12 -right-12 w-28 h-28 bg-emerald-500/15 dark:bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-12 -left-12 w-28 h-28 bg-teal-500/15 dark:bg-teal-500/20 rounded-full blur-2xl pointer-events-none" />
+            <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span>Back to Categories</span>
+          </button>
 
-            {/* Positive Viewing Access Status Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 mb-4 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Viewing Access</span>
-            </div>
+          <button
+            type="button"
+            onClick={() => setIsConnectModalOpen(true)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 shadow-md shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer"
+          >
+            <span>Connect with us</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </motion.div>
+    </>
+  )
+}
 
-            {/* Radiant Positive Icon Halo */}
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-4 border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
-              <Sparkles className="w-7 h-7 text-emerald-500" />
-            </div>
-
-            {/* Polite, Courteous Heading */}
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-2">
-              We're Sorry!
-            </h2>
-
-            {/* Polite Sub-heading stating authorization status clearly as requested by seniors */}
-            <p className="text-sm sm:text-base font-semibold text-gray-800 dark:text-gray-100 mb-2">
-              You are not authorized to view this page.
-            </p>
-
-            {/* Polite, Courteous Body Message */}
-            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6 max-w-md mx-auto">
-              We sincerely apologize for the inconvenience. Kindly connect with us to request viewing access, or return to explore other available categories.
-            </p>
-
-            {/* Action Buttons: Back to Categories & Connect with us in Positive Vibrant Colors */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={onBack}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-300/80 dark:border-white/15 hover:border-emerald-500/40 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Back to Categories</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsConnectModalOpen(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 shadow-md shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer"
-              >
-                <span>Connect with us</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </motion.div>
-      </>
-    )}
-
-      {/* Connect with Us Popup Modal */}
-      <ConnectModal
-        isOpen={isConnectModalOpen}
-        onClose={() => setIsConnectModalOpen(false)}
-      />
-    </div>
+{/* Connect with Us Popup Modal */ }
+<ConnectModal
+  isOpen={isConnectModalOpen}
+  onClose={() => setIsConnectModalOpen(false)}
+/>
+    </div >
   );
 };
 
@@ -527,10 +577,10 @@ const OurApproachShowcase = () => {
       currentCategory === "technical"
         ? "Back to Technical Modules"
         : currentCategory === "marketing" || currentCategory === "non-technical"
-        ? "Back to Marketing Modules"
-        : isFromOpenings
-        ? "Back to Openings"
-        : "Back";
+          ? "Back to Marketing Modules"
+          : isFromOpenings
+            ? "Back to Openings"
+            : "Back";
 
     const handleBackFromPlayer = () => {
       if (currentCategory) {
@@ -557,13 +607,13 @@ const OurApproachShowcase = () => {
     );
   }
 
-  // Tier 1 & Tier 2 Page Layout Wrapper
-  // Strictly lock height to single screen with zero vertical scrolling and comfortable navbar clearance
+  // Tier 1 locks to single screen for clean centering; Tier 2 (cards grid) scrolls naturally for any number of cards
   return (
     <div
-      className={`min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden pb-4 bg-stone-100 dark:bg-black text-gray-800 dark:text-white transition-colors duration-300 px-4 sm:px-6 lg:px-8 flex flex-col relative ${
-        currentCategory ? "justify-start pt-[92px] sm:pt-24" : "justify-center pt-20"
-      }`}
+      className={`min-h-screen bg-stone-100 dark:bg-black text-gray-800 dark:text-white transition-colors duration-300 px-4 sm:px-6 lg:px-8 flex flex-col relative ${currentCategory
+        ? "justify-start pt-[90px] sm:pt-24 pb-16 overflow-y-auto"
+        : "lg:h-screen lg:max-h-screen lg:overflow-hidden justify-center pt-20 pb-4"
+        }`}
     >
       {/* Background Decorative Ambient Glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">

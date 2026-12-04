@@ -167,7 +167,18 @@ const YouTubeSlidePlayer = ({
   const isPausedRef = useRef(isPaused);
   const isMutedRef = useRef(isMuted);
   const callbacksRef = useRef({ onDuration, onTimeUpdate, onPlayStateChange, onEnded });
+  // Protects incoming slide autoplay from spurious PAUSED/CUED events fired while outgoing video unloads
+  const transitionUntilRef = useRef(0);
+  const expectPlayingRef = useRef(!isPaused);
+  const playRetryTimerRef = useRef(null);
   const [isReady, setIsReady] = useState(false);
+
+  const clearPlayRetryTimer = () => {
+    if (playRetryTimerRef.current) {
+      clearTimeout(playRetryTimerRef.current);
+      playRetryTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     latestYoutubeIdRef.current = youtubeId;
@@ -298,8 +309,12 @@ const YouTubeSlidePlayer = ({
                 }
 
                 if (!isPausedRef.current) {
+                  expectPlayingRef.current = true;
+                  transitionUntilRef.current = Date.now() + 2500;
                   event.target.playVideo?.();
                 } else {
+                  expectPlayingRef.current = false;
+                  transitionUntilRef.current = 0;
                   event.target.pauseVideo?.();
                 }
               } catch {
@@ -311,8 +326,14 @@ const YouTubeSlidePlayer = ({
               // YT.PlayerState: -1 (UNSTARTED), 0 (ENDED), 1 (PLAYING), 2 (PAUSED), 3 (BUFFERING), 5 (CUED)
               if (event.data === 0) {
                 clearTimer();
+                clearPlayRetryTimer();
+                transitionUntilRef.current = 0;
+                expectPlayingRef.current = false;
                 callbacksRef.current.onEnded?.();
               } else if (event.data === 1) {
+                clearPlayRetryTimer();
+                transitionUntilRef.current = 0;
+                expectPlayingRef.current = true;
                 callbacksRef.current.onPlayStateChange?.(false);
                 try {
                   const dur = event.target.getDuration?.();
@@ -335,7 +356,22 @@ const YouTubeSlidePlayer = ({
                 }, 250);
               } else if (event.data === 2) {
                 clearTimer();
+                if (Date.now() < transitionUntilRef.current && expectPlayingRef.current && !isPausedRef.current) {
+                  try {
+                    event.target.playVideo?.();
+                  } catch {
+                    // Ignore retry error while new video buffers
+                  }
+                  return;
+                }
+                expectPlayingRef.current = false;
                 callbacksRef.current.onPlayStateChange?.(true);
+              } else if ((event.data === 5 || event.data === -1) && expectPlayingRef.current && !isPausedRef.current) {
+                try {
+                  event.target.playVideo?.();
+                } catch {
+                  // Ignore cue-to-play nudge error
+                }
               }
             },
           },
@@ -371,6 +407,7 @@ const YouTubeSlidePlayer = ({
         checkInterval = null;
       }
       clearTimer();
+      clearPlayRetryTimer();
 
       const activeInstance = playerInstanceRef.current || pendingPlayerRef.current;
       playerInstanceRef.current = null;
@@ -406,9 +443,29 @@ const YouTubeSlidePlayer = ({
         player.unMute?.();
       }
       if (isPausedRef.current) {
+        expectPlayingRef.current = false;
+        transitionUntilRef.current = 0;
+        clearPlayRetryTimer();
         player.cueVideoById?.(youtubeId);
       } else {
+        expectPlayingRef.current = true;
+        transitionUntilRef.current = Date.now() + 2500;
+        clearPlayRetryTimer();
         player.loadVideoById?.(youtubeId);
+        player.playVideo?.();
+        // Safety nudge in case YouTube leaves the newly loaded slide cued after slide switch
+        playRetryTimerRef.current = setTimeout(() => {
+          const currentPlayer = playerInstanceRef.current;
+          if (!expectPlayingRef.current || isPausedRef.current || !isYouTubePlayerAlive(currentPlayer)) return;
+          try {
+            const state = currentPlayer.getPlayerState?.();
+            if (state !== 1 && state !== 3) {
+              currentPlayer.playVideo?.();
+            }
+          } catch {
+            // Ignore retry state check error
+          }
+        }, 350);
       }
     } catch (err) {
       console.warn("[YouTube Player] Error switching video:", err?.message || err);
@@ -421,8 +478,13 @@ const YouTubeSlidePlayer = ({
     if (!isPlayerReadyRef.current || !isYouTubePlayerAlive(player)) return;
     try {
       if (isPaused) {
+        expectPlayingRef.current = false;
+        transitionUntilRef.current = 0;
+        clearPlayRetryTimer();
         player.pauseVideo?.();
       } else {
+        expectPlayingRef.current = true;
+        transitionUntilRef.current = Date.now() + 1500;
         player.playVideo?.();
       }
     } catch {
@@ -676,6 +738,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       const playPromise = videoElement.play();
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
+          if (err?.name === "AbortError") return;
           console.warn("[Video Player] Autoplay blocked, falling back to muted play:", err.message);
           videoElement.muted = true;
           setIsMuted(true);
@@ -729,8 +792,10 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       videoElement.src = hlsSource;
       safePlay(true);
     } else if (fallbackSource) {
-      // Direct MP4 Fallback
-      videoElement.src = fallbackSource;
+      // Direct MP4 Fallback (avoid resetting src if already set by JSX attribute)
+      if (videoElement.getAttribute("src") !== fallbackSource) {
+        videoElement.src = fallbackSource;
+      }
       safePlay(true);
     }
   }, [isPaused, isMuted]);
@@ -1423,7 +1488,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
 
   // Attractive, Modern Glassmorphic Bottom Controls Dock (Non-circular, smoothly scrollable slide bar without affecting active slide)
   const renderBottomControls = (isFs = false) => (
-    <div className="w-full flex items-center justify-between gap-2 sm:gap-3 select-none">
+    <div className="relative z-40 w-full flex items-center justify-between gap-2 sm:gap-3 select-none">
       {/* 3A. Modern Stretched Slides Thumbnail Bar */}
       <div
         className={`flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 rounded-2xl shadow-lg backdrop-blur-2xl transition-all ${isFs
@@ -1577,10 +1642,10 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       </div>
 
       {/* 3B. Refined Play Bar & Action Controls */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="relative z-40 flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Play Bar (Audio Toggle + Play/Pause Button + Countdown Ring) */}
         <div
-          className={`flex items-center gap-1.5 p-1.5 rounded-2xl shadow-lg backdrop-blur-2xl transition-all ${isFs
+          className={`relative z-40 flex items-center gap-1.5 p-1.5 rounded-2xl shadow-lg backdrop-blur-2xl transition-all ${isFs
             ? "bg-black/80 border border-white/20 shadow-2xl shadow-black/80"
             : "bg-white/90 dark:bg-neutral-900/90 border border-gray-200/90 dark:border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
             }`}
@@ -1664,7 +1729,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
             <AnimatePresence>
               {showCompletionModal && (
                 <div
-                  className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 z-50 pointer-events-auto select-none"
+                  className={`absolute bottom-full mb-3 ${isPaused ? "right-[-44px] sm:right-[-48px]" : "right-0"} z-50 pointer-events-auto select-none`}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <motion.div
@@ -1705,7 +1770,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                     )}
 
                     {/* Downward Caret pointing directly to Play/Pause button center */}
-                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-neutral-900/95 dark:bg-black/95 border-b border-r border-white/20 rotate-45 pointer-events-none" />
+                    <div className={`absolute -bottom-1.5 ${isPaused ? "right-[56px] sm:right-[62px]" : "right-3.5 sm:right-4"} w-3 h-3 bg-neutral-900/95 dark:bg-black/95 border-b border-r border-white/20 rotate-45 pointer-events-none`} />
                   </motion.div>
                 </div>
               )}
@@ -1806,7 +1871,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                     Slide Data Inspector & Diagnostics
                   </h3>
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                    Slide {currentIndex + 1} of {activeSlides.length} (Sequence #{currentSlide.sequence || currentIndex + 1})
+                    Slide {currentIndex + 1} of {activeSlides.length} (Sequence {currentSlide.sequence || currentIndex + 1})
                   </p>
                 </div>
               </div>
@@ -1903,8 +1968,8 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                 </div>
                 <div
                   className={`font-mono text-[10px] p-2 rounded-lg border break-all select-all leading-relaxed ${currentSlide.audio_location
-                      ? "text-sky-600 dark:text-sky-400 bg-sky-500/5 dark:bg-sky-500/10 border-sky-500/20"
-                      : "text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-white/5 border-gray-200 dark:border-white/10"
+                    ? "text-sky-600 dark:text-sky-400 bg-sky-500/5 dark:bg-sky-500/10 border-sky-500/20"
+                    : "text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-white/5 border-gray-200 dark:border-white/10"
                     }`}
                   title={currentSlide.audio_location || "None (Static)"}
                 >
@@ -2037,7 +2102,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
           ref={slideshowRef}
           className={`relative w-full ${isFullScreen
             ? "fixed inset-0 z-[9999] h-screen w-screen bg-black flex items-center justify-center p-0 m-0"
-            : "flex-1 min-h-0 w-full flex items-center justify-center bg-black/95 rounded-2xl border border-white/20 dark:border-white/15 shadow-[0_0_30px_rgba(249,115,22,0.18),0_0_40px_rgba(16,185,129,0.18),0_15px_35px_rgba(0,0,0,0.5)]"
+            : "z-10 flex-1 min-h-0 w-full flex items-center justify-center bg-black/95 rounded-2xl border border-white/20 dark:border-white/15 shadow-[0_0_30px_rgba(249,115,22,0.18),0_0_40px_rgba(16,185,129,0.18),0_15px_35px_rgba(0,0,0,0.5)]"
             } overflow-hidden select-none group`}
         >
           {/* Subtle Top & Bottom Glowing Laser Accent Lines (Visible only when not in fullscreen) */}
@@ -2264,8 +2329,8 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                             type="button"
                             onClick={toggleCaptions}
                             className={`px-2.5 py-1 rounded-md font-bold text-[11px] tracking-wider transition-all cursor-pointer hover:scale-105 active:scale-95 ${isCaptionsOn
-                                ? "bg-amber-400 text-black font-black shadow-[0_0_12px_rgba(251,191,36,0.6)]"
-                                : "bg-white/10 text-white/60 hover:text-white hover:bg-white/20 border border-white/15"
+                              ? "bg-amber-400 text-black font-black shadow-[0_0_12px_rgba(251,191,36,0.6)]"
+                              : "bg-white/10 text-white/60 hover:text-white hover:bg-white/20 border border-white/15"
                               }`}
                             title={isCaptionsOn ? "Captions (CC) ON" : "Captions (CC) OFF"}
                           >
@@ -2311,6 +2376,11 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                       autoPlay
                       playsInline
                       muted={isMuted}
+                      onCanPlay={(e) => {
+                        if (!isPaused && e.currentTarget.paused && !e.currentTarget.ended) {
+                          e.currentTarget.play().catch(() => { });
+                        }
+                      }}
                       onLoadedMetadata={(e) => {
                         const dur = e.currentTarget.duration;
                         if (dur && !isNaN(dur) && isFinite(dur) && dur > 0) {
@@ -2706,7 +2776,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
 
         {/* 3. Bottom Controls Area (When NOT in Fullscreen - Always visible) */}
         {!isFullScreen && (
-          <div className="w-full mt-2 shrink-0">
+          <div className="relative z-40 w-full mt-2 shrink-0">
             {renderBottomControls(false)}
           </div>
         )}
