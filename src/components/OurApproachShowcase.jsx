@@ -440,109 +440,109 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
                       </div>
                     </div>
 
-                  {/* Compact Card Body */}
-                  <div className="p-3.5 pt-3 pb-2.5 flex-1 flex flex-col">
-                    <h3
-                      className={`text-[13.5px] font-extrabold tracking-tight text-gray-900 dark:text-white transition-colors leading-snug line-clamp-1 mb-1 ${isTechnical
-                        ? "group-hover:text-amber-600 dark:group-hover:text-amber-400"
-                        : "group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                    {/* Compact Card Body */}
+                    <div className="p-3.5 pt-3 pb-2.5 flex-1 flex flex-col">
+                      <h3
+                        className={`text-[13.5px] font-extrabold tracking-tight text-gray-900 dark:text-white transition-colors leading-snug line-clamp-1 mb-1 ${isTechnical
+                          ? "group-hover:text-amber-600 dark:group-hover:text-amber-400"
+                          : "group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
+                          }`}
+                      >
+                        {title}
+                      </h3>
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2">
+                        {description}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Compact Professional Footer Action Bar */}
+                  <div className="px-3.5 py-2.5 bg-gray-50/75 dark:bg-white/[0.02] border-t border-gray-100 dark:border-white/10">
+                    <span
+                      className={`inline-flex w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-250 border ${isTechnical
+                        ? "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25 group-hover:bg-gradient-to-r group-hover:from-amber-500 group-hover:to-orange-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-md group-hover:shadow-orange-500/25"
+                        : "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25 group-hover:bg-gradient-to-r group-hover:from-emerald-500 group-hover:to-teal-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-md group-hover:shadow-emerald-500/25"
                         }`}
                     >
-                      {title}
-                    </h3>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2">
-                      {description}
-                    </p>
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>Watch</span>
+                      <ArrowRight className="w-3 h-3 transform group-hover:translate-x-0.5 transition-transform" />
+                    </span>
                   </div>
-                    </div>
-
-                      {/* Compact Professional Footer Action Bar */ }
-              <div className="px-3.5 py-2.5 bg-gray-50/75 dark:bg-white/[0.02] border-t border-gray-100 dark:border-white/10">
-                <span
-                  className={`inline-flex w-full items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-250 border ${isTechnical
-                    ? "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25 group-hover:bg-gradient-to-r group-hover:from-amber-500 group-hover:to-orange-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-md group-hover:shadow-orange-500/25"
-                    : "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25 group-hover:bg-gradient-to-r group-hover:from-emerald-500 group-hover:to-teal-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-md group-hover:shadow-emerald-500/25"
-                    }`}
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  <span>Watch</span>
-                  <ArrowRight className="w-3 h-3 transform group-hover:translate-x-0.5 transition-transform" />
-                </span>
-              </div>
-              </motion.div>
-        );
+                </motion.div>
+              );
             })}
-    </motion.div>
-  ) : (
-    <>
+          </motion.div>
+        ) : (
+          <>
 
-      {/* Strategic Access Authorization Cover-Up Modal Card with Uplifting, Positive Vibe (Emerald & Teal Theme) */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="max-w-lg mx-auto my-auto p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-emerald-500/25 dark:border-emerald-500/35 shadow-2xl shadow-emerald-500/10 text-center relative overflow-hidden"
-      >
-        {/* Soft, Positive Ambient Glows (Emerald & Teal) */}
-        <div className="absolute -top-12 -right-12 w-28 h-28 bg-emerald-500/15 dark:bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-28 h-28 bg-teal-500/15 dark:bg-teal-500/20 rounded-full blur-2xl pointer-events-none" />
+            {/* Strategic Access Authorization Cover-Up Modal Card with Uplifting, Positive Vibe (Emerald & Teal Theme) */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="max-w-lg mx-auto my-auto p-6 sm:p-8 rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border border-emerald-500/25 dark:border-emerald-500/35 shadow-2xl shadow-emerald-500/10 text-center relative overflow-hidden"
+            >
+              {/* Soft, Positive Ambient Glows (Emerald & Teal) */}
+              <div className="absolute -top-12 -right-12 w-28 h-28 bg-emerald-500/15 dark:bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-12 -left-12 w-28 h-28 bg-teal-500/15 dark:bg-teal-500/20 rounded-full blur-2xl pointer-events-none" />
 
-        {/* Positive Viewing Access Status Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 mb-4 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Viewing Access</span>
-        </div>
+              {/* Positive Viewing Access Status Badge */}
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 mb-4 shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Viewing Access</span>
+              </div>
 
-        {/* Radiant Positive Icon Halo */}
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-4 border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
-          <Sparkles className="w-7 h-7 text-emerald-500" />
-        </div>
+              {/* Radiant Positive Icon Halo */}
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-4 border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
+                <Sparkles className="w-7 h-7 text-emerald-500" />
+              </div>
 
-        {/* Polite, Courteous Heading */}
-        <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-2">
-          We're Sorry!
-        </h2>
+              {/* Polite, Courteous Heading */}
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-2">
+                We're Sorry!
+              </h2>
 
-        {/* Polite Sub-heading stating authorization status clearly as requested by seniors */}
-        <p className="text-sm sm:text-base font-semibold text-gray-800 dark:text-gray-100 mb-2">
-          You are not authorized to view this page.
-        </p>
+              {/* Polite Sub-heading stating authorization status clearly as requested by seniors */}
+              <p className="text-sm sm:text-base font-semibold text-gray-800 dark:text-gray-100 mb-2">
+                You are not authorized to view this page.
+              </p>
 
-        {/* Polite, Courteous Body Message */}
-        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6 max-w-md mx-auto">
-          We sincerely apologize for the inconvenience. Kindly connect with us to request viewing access, or return to explore other available categories.
-        </p>
+              {/* Polite, Courteous Body Message */}
+              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6 max-w-md mx-auto">
+                We sincerely apologize for the inconvenience. Kindly connect with us to request viewing access, or return to explore other available categories.
+              </p>
 
-        {/* Action Buttons: Back to Categories & Connect with us in Positive Vibrant Colors */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-300/80 dark:border-white/15 hover:border-emerald-500/40 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Back to Categories</span>
-          </button>
+              {/* Action Buttons: Back to Categories & Connect with us in Positive Vibrant Colors */}
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-300/80 dark:border-white/15 hover:border-emerald-500/40 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>Back to Categories</span>
+                </button>
 
-          <button
-            type="button"
-            onClick={() => setIsConnectModalOpen(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 shadow-md shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer"
-          >
-            <span>Connect with us</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </motion.div>
-    </>
-  )
-}
+                <button
+                  type="button"
+                  onClick={() => setIsConnectModalOpen(true)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 shadow-md shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer"
+                >
+                  <span>Connect with us</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )
+      }
 
-{/* Connect with Us Popup Modal */ }
-<ConnectModal
-  isOpen={isConnectModalOpen}
-  onClose={() => setIsConnectModalOpen(false)}
-/>
+      {/* Connect with Us Popup Modal */}
+      <ConnectModal
+        isOpen={isConnectModalOpen}
+        onClose={() => setIsConnectModalOpen(false)}
+      />
     </div >
   );
 };
