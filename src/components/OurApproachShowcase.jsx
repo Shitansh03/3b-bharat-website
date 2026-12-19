@@ -218,10 +218,195 @@ const MasterCategoriesLanding = ({ onSelectCategory }) => {
 };
 
 // =========================================================================
+// TIER 1.5: Technical Sub-Domain Selection (Road vs Bridge)
+// =========================================================================
+
+const TECHNICAL_DOMAINS = [
+  {
+    id: "road",
+    title: "Road",
+    badge: "Highway & Corridor Design",
+    description:
+      "Explore road design markings, material layers, road mergers, infrastructure assets, copy-paste workflows, measurements, and site inspection.",
+    pills: [
+      "Road Introduction",
+      "Worksheet & Layers",
+      "Road Design & Merger",
+      "Assets & Inspector",
+    ],
+    footerLabel: "Road Engineering Modules",
+    ctaLabel: "Explore Road",
+    theme: "amber",
+  },
+  {
+    id: "bridge",
+    title: "Bridge",
+    badge: "Structural & Span Engineering",
+    description:
+      "Explore bridge types, foundations, bar meshing, bridge worksheets & layers, mergers, structural assets, and site inspection.",
+    pills: [
+      "Bridge Introduction",
+      "Foundations & Bar Meshing",
+      "Worksheet & Layers",
+      "Bridge Inspection",
+    ],
+    footerLabel: "Bridge Engineering Modules",
+    ctaLabel: "Explore Bridge",
+    theme: "sky",
+  },
+];
+
+const TechnicalDomainsLanding = ({ onSelectDomain, onBack }) => {
+  return (
+    <div className="w-full max-w-5xl mx-auto flex flex-col justify-center py-1">
+      {/* Top Back Button */}
+      <div className="mb-4 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-white hover:bg-gray-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-gray-200 dark:border-white/15 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
+          title="Back to Categories"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 text-amber-500" />
+          <span>Back to Categories</span>
+        </button>
+      </div>
+
+      {/* Header Banner */}
+      <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+          className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[11px] font-extrabold uppercase tracking-wider mb-1.5 shadow-sm"
+        >
+          <Cpu className="w-3.5 h-3.5" />
+          <span>Technical Infrastructure Domains</span>
+        </motion.div>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.05 }}
+          className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight mb-1"
+        >
+          Select an{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-red-500">
+            Engineering Domain
+          </span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.08 }}
+          className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-xl mx-auto"
+        >
+          Choose Road or Bridge below to browse guided step-by-step playlists for that discipline.
+        </motion.p>
+      </div>
+
+      {/* 2 Domain Cards: Road vs Bridge */}
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch max-w-4xl mx-auto w-full"
+      >
+        {TECHNICAL_DOMAINS.map((item) => {
+          const isRoad = item.theme === "amber";
+          return (
+            <motion.div
+              key={item.id}
+              variants={cardVariants}
+              whileHover={{ y: -6, scale: 1.015, transition: { type: "spring", stiffness: 350, damping: 22 } }}
+              whileTap={{ scale: 0.985 }}
+              onClick={() => onSelectDomain(item.id)}
+              className={`group relative cursor-pointer rounded-3xl p-5 sm:p-6 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden ${isRoad
+                ? "border-amber-500/30 hover:border-amber-500 dark:border-amber-500/30 dark:hover:border-amber-400 hover:shadow-amber-500/15 dark:hover:shadow-amber-500/20"
+                : "border-sky-500/30 hover:border-sky-500 dark:border-sky-500/30 dark:hover:border-sky-400 hover:shadow-sky-500/15 dark:hover:shadow-sky-500/20"
+                }`}
+            >
+              <div
+                className={`absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500 ${isRoad
+                  ? "from-amber-500/15 via-orange-500/10 to-transparent"
+                  : "from-sky-500/15 via-cyan-500/10 to-transparent"
+                  }`}
+              />
+
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <div
+                    className={`w-11 h-11 rounded-2xl bg-gradient-to-br text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 ${isRoad
+                      ? "from-amber-500 via-orange-500 to-red-500 shadow-orange-500/30"
+                      : "from-sky-500 via-cyan-500 to-blue-600 shadow-sky-500/30"
+                      }`}
+                  >
+                    {isRoad ? <Compass className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold border ${isRoad
+                      ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30"
+                      : "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/30"
+                      }`}
+                  >
+                    <span className={`w-2 h-2 rounded-full animate-pulse ${isRoad ? "bg-amber-500" : "bg-sky-500"}`} />
+                    <span>{item.badge}</span>
+                  </span>
+                </div>
+
+                <h2
+                  className={`text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white mb-1.5 transition-colors ${isRoad
+                    ? "group-hover:text-amber-600 dark:group-hover:text-amber-400"
+                    : "group-hover:text-sky-600 dark:group-hover:text-sky-400"
+                    }`}
+                >
+                  {item.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+                  {item.description}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {item.pills.map((pill, i) => (
+                    <span
+                      key={i}
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200/80 dark:border-white/10 text-gray-700 dark:text-gray-300 transition-colors ${isRoad ? "group-hover:border-amber-400/40" : "group-hover:border-sky-400/40"
+                        }`}
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-gray-100 dark:border-white/10 flex items-center justify-between">
+                <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                  {item.footerLabel}
+                </span>
+                <div
+                  className={`inline-flex items-center gap-2 font-bold text-xs sm:text-sm group-hover:translate-x-1 transition-all ${isRoad
+                    ? "text-amber-600 dark:text-amber-400 group-hover:text-amber-700 dark:group-hover:text-amber-300"
+                    : "text-sky-600 dark:text-sky-400 group-hover:text-sky-700 dark:group-hover:text-sky-300"
+                    }`}
+                >
+                  <span>{item.ctaLabel}</span>
+                  <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </motion.div>
+    </div>
+  );
+};
+
+// =========================================================================
 // TIER 2: Domain Cards Grid Component
 // =========================================================================
 
-const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) => {
+const DomainCardsGrid = ({ category, domain = null, onSelectCard, onBack, onSwitchCategory }) => {
   const [searchParams] = useSearchParams();
   const [cards, setCards] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -230,6 +415,7 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
 
   const isTechnical = category === "technical";
   const categoryType = isTechnical ? 1 : 2;
+  const domainLabel = domain === "bridge" ? "Bridge" : "Road";
   const isForceUnauthorized = searchParams.get("unauthorized") === "true";
 
   useEffect(() => {
@@ -237,7 +423,7 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
     setIsLoading(true);
     setFetchError(null);
 
-    getCategoryCards(categoryType)
+    getCategoryCards(categoryType, isTechnical ? domain : null)
       .then((res) => {
         if (isMounted) {
           if (res && res.cards && Array.isArray(res.cards)) {
@@ -262,22 +448,22 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
     return () => {
       isMounted = false;
     };
-  }, [categoryType]);
+  }, [categoryType, domain, isTechnical]);
 
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col justify-start py-0">
       {/* Top Header Bar & Navigation - Back button on left, Title & subtitle on right */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 sm:mb-8 pb-4 border-b border-gray-200/80 dark:border-white/10">
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Back button to Tier 1 with a single clean ArrowLeft icon */}
+          {/* Back button to Technical Domains (when inside Road/Bridge) or Tier 1 Categories */}
           <button
             type="button"
             onClick={onBack}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-white hover:bg-gray-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-gray-200 dark:border-white/15 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
-            title="Back to Categories"
+            title={isTechnical ? "Back to Technical Domains" : "Back to Categories"}
           >
             <ArrowLeft className={`w-3.5 h-3.5 ${isTechnical ? "text-amber-500" : "text-emerald-500"}`} />
-            <span>Back to Categories</span>
+            <span>{isTechnical ? "Back to Technical Domains" : "Back to Categories"}</span>
           </button>
 
           {!isLoading && !isForceUnauthorized && cards.length > 0 && (
@@ -297,7 +483,7 @@ const DomainCardsGrid = ({ category, onSelectCard, onBack, onSwitchCategory }) =
           <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight">
             {isTechnical ? (
               <>
-                Technical{" "}
+                {domainLabel}{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-red-500">
                   Infrastructure Modules
                 </span>
@@ -555,19 +741,30 @@ const OurApproachShowcase = () => {
   const navigate = useNavigate();
 
   const currentCategory = searchParams.get("category"); // 'technical' | 'marketing' | 'non-technical' | null
-  const currentPptId = searchParams.get("ppt") || searchParams.get("wph_id"); // '11', '1', etc. | null
+  const currentDomain = searchParams.get("domain"); // 'road' | 'bridge' | null
+  const currentPptId = searchParams.get("ppt") || searchParams.get("wph_id"); // '11', '19', '1', etc. | null
+
+  const isSelectingTechnicalDomain = currentCategory === "technical" && !currentDomain;
+  const isViewingPlaylistsGrid = Boolean(
+    (currentCategory === "technical" && currentDomain) ||
+    (currentCategory && currentCategory !== "technical")
+  );
 
   useEffect(() => {
     if (!currentPptId) {
       if (currentCategory === "technical") {
-        document.title = "Technical Methodologies - 3D Bharat";
+        document.title = currentDomain === "bridge"
+          ? "Bridge Methodologies - 3D Bharat"
+          : currentDomain === "road"
+            ? "Road Methodologies - 3D Bharat"
+            : "Technical Methodologies - 3D Bharat";
       } else if (currentCategory === "marketing" || currentCategory === "non-technical") {
         document.title = "Marketing Modules - 3D Bharat";
       } else {
         document.title = "Our Approach - 3D Bharat";
       }
     }
-  }, [currentCategory, currentPptId]);
+  }, [currentCategory, currentDomain, currentPptId]);
 
   // Tier 3: If a PPT ID is present in URL, immediately show the Presentation Player (Methodology)
   if (currentPptId) {
@@ -575,7 +772,11 @@ const OurApproachShowcase = () => {
 
     const backButtonLabel =
       currentCategory === "technical"
-        ? "Back to Technical Modules"
+        ? currentDomain === "bridge"
+          ? "Back to Bridge Modules"
+          : currentDomain === "road"
+            ? "Back to Road Modules"
+            : "Back to Technical Modules"
         : currentCategory === "marketing" || currentCategory === "non-technical"
           ? "Back to Marketing Modules"
           : isFromOpenings
@@ -584,8 +785,12 @@ const OurApproachShowcase = () => {
 
     const handleBackFromPlayer = () => {
       if (currentCategory) {
-        // Return back to the category's cards (Technical or Marketing)
-        setSearchParams({ category: currentCategory });
+        // Return back to the category/domain cards (Technical Road/Bridge or Marketing)
+        const nextParams = { category: currentCategory };
+        if (currentDomain) {
+          nextParams.domain = currentDomain;
+        }
+        setSearchParams(nextParams);
       } else if (isFromOpenings) {
         // Return back to Openings module
         navigate("/openings");
@@ -607,10 +812,10 @@ const OurApproachShowcase = () => {
     );
   }
 
-  // Tier 1 locks to single screen for clean centering; Tier 2 (cards grid) scrolls naturally for any number of cards
+  // Tier 1 & Technical Domain Picker fit cleanly; Tier 2 (playlist cards grid) scrolls naturally
   return (
     <div
-      className={`min-h-screen bg-stone-100 dark:bg-black text-gray-800 dark:text-white transition-colors duration-300 px-4 sm:px-6 lg:px-8 flex flex-col relative ${currentCategory
+      className={`min-h-screen bg-stone-100 dark:bg-black text-gray-800 dark:text-white transition-colors duration-300 px-4 sm:px-6 lg:px-8 flex flex-col relative ${isViewingPlaylistsGrid
         ? "justify-start pt-[90px] sm:pt-24 pb-16 overflow-y-auto"
         : "lg:h-screen lg:max-h-screen lg:overflow-hidden justify-center pt-20 pb-4"
         }`}
@@ -620,20 +825,40 @@ const OurApproachShowcase = () => {
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-amber-500/10 via-orange-500/5 to-transparent rounded-full blur-3xl opacity-60 dark:opacity-30" />
       </div>
 
-      <div className={`relative z-10 w-full flex flex-col ${currentCategory ? "justify-start" : "justify-center"}`}>
-        {/* Tier 2: Domain Cards Grid (when category is selected) */}
-        {currentCategory ? (
-          <DomainCardsGrid
-            category={currentCategory}
-            onSelectCard={(pptId) => {
-              setSearchParams({ category: currentCategory, ppt: String(pptId), slide: "1" });
+      <div className={`relative z-10 w-full flex flex-col ${isViewingPlaylistsGrid ? "justify-start" : "justify-center"}`}>
+        {/* Tier 1.5: Road vs Bridge Domain Picker (when Technical is clicked without a domain) */}
+        {isSelectingTechnicalDomain ? (
+          <TechnicalDomainsLanding
+            onSelectDomain={(dom) => {
+              setSearchParams({ category: "technical", domain: dom });
             }}
             onBack={() => setSearchParams({})}
+          />
+        ) : currentCategory ? (
+          /* Tier 2: Playlists Grid (for Road, Bridge, or Marketing) */
+          <DomainCardsGrid
+            category={currentCategory}
+            domain={currentDomain}
+            onSelectCard={(pptId) => {
+              const nextParams = { category: currentCategory, ppt: String(pptId), slide: "1" };
+              if (currentDomain) {
+                nextParams.domain = currentDomain;
+              }
+              setSearchParams(nextParams);
+            }}
+            onBack={() => {
+              if (currentCategory === "technical") {
+                setSearchParams({ category: "technical" });
+              } else {
+                setSearchParams({});
+              }
+            }}
             onSwitchCategory={(targetCategory) => {
               setSearchParams({ category: targetCategory });
             }}
           />
         ) : (
+          /* Tier 1: Master Categories Landing (Technical vs Marketing) */
           <MasterCategoriesLanding
             onSelectCategory={(cat) => {
               setSearchParams({ category: cat });

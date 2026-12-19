@@ -45,12 +45,17 @@ export const getActivePresentationIds = async () => {
 
 /**
  * Fetch active presentation category cards
- * GET /server/presentation/cards?type=1 (or 2)
+ * GET /server/presentation/cards?type=1&domain=road (or ?domain=bridge, ?type=2)
  * @param {number|string} type - 1 for Technical, 2 for Marketing (formerly Non-Technical)
+ * @param {string|null} [domain] - Optional domain sub-category (e.g. "road", "bridge")
  * @returns {Promise<Object>} { cards: Array, count: number }
  */
-export const getCategoryCards = async (type = 1) => {
-  return request(`/presentation/cards?type=${encodeURIComponent(type)}`, {
+export const getCategoryCards = async (type = 1, domain = null) => {
+  const params = new URLSearchParams({ type: String(type) });
+  if (domain) {
+    params.set("domain", domain);
+  }
+  return request(`/presentation/cards?${params.toString()}`, {
     method: "GET",
   });
 };

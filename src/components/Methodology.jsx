@@ -548,10 +548,15 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
       return;
     }
 
-    // 2. If category param is present in URL, return to that category's card view
+    // 2. If category param is present in URL, return to that category's card view (preserving sub-domain like road/bridge)
     const categoryParam = searchParams.get("category");
+    const domainParam = searchParams.get("domain");
     if (categoryParam) {
-      navigate(`/our-approach?category=${categoryParam}`);
+      const nextParams = new URLSearchParams({ category: categoryParam });
+      if (domainParam) {
+        nextParams.set("domain", domainParam);
+      }
+      navigate(`/our-approach?${nextParams.toString()}`);
       return;
     }
 
