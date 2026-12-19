@@ -226,45 +226,37 @@ const TECHNICAL_DOMAINS = [
     id: "road",
     title: "Road",
     badge: "Highway & Corridor Design",
+    tag: "Field-to-3D Workflows",
+    image: "/images/road-construction-monitoring.png",
+    fallbackImage: "https://img.youtube.com/vi/_3Do4IZU3Xs/hqdefault.jpg",
     description:
-      "Explore road design markings, material layers, road mergers, infrastructure assets, copy-paste workflows, measurements, and site inspection.",
-    pills: [
-      "Road Introduction",
-      "Worksheet & Layers",
-      "Road Design & Merger",
-      "Assets & Inspector",
-    ],
-    footerLabel: "Road Engineering Modules",
-    ctaLabel: "Explore Road",
+      "Guided playlists for road design markings, material layers, road mergers, assets, measurements, and site inspection.",
+    ctaLabel: "Explore Road Playlists",
     theme: "amber",
   },
   {
     id: "bridge",
     title: "Bridge",
     badge: "Structural & Span Engineering",
+    tag: "3D Span & Pier Modeling",
+    image: "/images/bridge-domain-cover.jpg",
+    fallbackImage: "https://img.youtube.com/vi/E9zDb1Q4gDc/hqdefault.jpg",
     description:
-      "Explore bridge types, foundations, bar meshing, bridge worksheets & layers, mergers, structural assets, and site inspection.",
-    pills: [
-      "Bridge Introduction",
-      "Foundations & Bar Meshing",
-      "Worksheet & Layers",
-      "Bridge Inspection",
-    ],
-    footerLabel: "Bridge Engineering Modules",
-    ctaLabel: "Explore Bridge",
+      "Guided playlists for bridge types, foundations, bar meshing, worksheets & layers, mergers, assets, and inspection.",
+    ctaLabel: "Explore Bridge Playlists",
     theme: "sky",
   },
 ];
 
 const TechnicalDomainsLanding = ({ onSelectDomain, onBack }) => {
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col justify-center py-1">
-      {/* Top Back Button */}
-      <div className="mb-4 flex items-center justify-between">
+    <div className="w-full max-w-5xl mx-auto flex flex-col justify-center py-0">
+      {/* Compact Top Back Button + Centered Header */}
+      <div className="mb-1.5 flex items-center">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-white hover:bg-gray-50 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-gray-200 dark:border-white/15 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 dark:text-gray-200 bg-white/95 hover:bg-white dark:bg-zinc-900/95 dark:hover:bg-zinc-800 border border-gray-200/90 dark:border-white/15 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-sm"
           title="Back to Categories"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-amber-500" />
@@ -273,14 +265,14 @@ const TechnicalDomainsLanding = ({ onSelectDomain, onBack }) => {
       </div>
 
       {/* Header Banner */}
-      <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-6">
+      <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-7">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.3 }}
-          className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[11px] font-extrabold uppercase tracking-wider mb-1.5 shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-sky-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-1.5 shadow-sm"
         >
-          <Cpu className="w-3.5 h-3.5" />
+          <Cpu className="w-3.5 h-3.5 text-amber-500" />
           <span>Technical Infrastructure Domains</span>
         </motion.div>
 
@@ -288,10 +280,10 @@ const TechnicalDomainsLanding = ({ onSelectDomain, onBack }) => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.05 }}
-          className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight mb-1"
+          className="text-xl sm:text-2xl lg:text-[28px] font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight mb-1"
         >
-          Select an{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-red-500">
+          Choose an{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-sky-500">
             Engineering Domain
           </span>
         </motion.h1>
@@ -302,16 +294,16 @@ const TechnicalDomainsLanding = ({ onSelectDomain, onBack }) => {
           transition={{ duration: 0.3, delay: 0.08 }}
           className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-xl mx-auto"
         >
-          Choose Road or Bridge below to browse guided step-by-step playlists for that discipline.
+          Select a discipline below to view guided step-by-step video playlists.
         </motion.p>
       </div>
 
-      {/* 2 Domain Cards: Road vs Bridge */}
+      {/* 2 Visual Domain Cards: Road vs Bridge */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch max-w-4xl mx-auto w-full"
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-[796px] mx-auto w-full"
       >
         {TECHNICAL_DOMAINS.map((item) => {
           const isRoad = item.theme === "amber";
@@ -319,75 +311,70 @@ const TechnicalDomainsLanding = ({ onSelectDomain, onBack }) => {
             <motion.div
               key={item.id}
               variants={cardVariants}
-              whileHover={{ y: -6, scale: 1.015, transition: { type: "spring", stiffness: 350, damping: 22 } }}
+              whileHover={{ y: -7, scale: 1.015, transition: { type: "spring", stiffness: 340, damping: 22 } }}
               whileTap={{ scale: 0.985 }}
               onClick={() => onSelectDomain(item.id)}
-              className={`group relative cursor-pointer rounded-3xl p-5 sm:p-6 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden ${isRoad
-                ? "border-amber-500/30 hover:border-amber-500 dark:border-amber-500/30 dark:hover:border-amber-400 hover:shadow-amber-500/15 dark:hover:shadow-amber-500/20"
-                : "border-sky-500/30 hover:border-sky-500 dark:border-sky-500/30 dark:hover:border-sky-400 hover:shadow-sky-500/15 dark:hover:shadow-sky-500/20"
+              className={`group relative cursor-pointer rounded-3xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl border shadow-[0_12px_36px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_40px_-10px_rgba(0,0,0,0.65)] transition-all duration-300 flex flex-col justify-between overflow-hidden w-full max-w-[368px] mx-auto ${isRoad
+                ? "border-amber-500/35 hover:border-amber-500 dark:border-amber-500/30 dark:hover:border-amber-400 hover:shadow-[0_24px_48px_-12px_rgba(245,158,11,0.28)]"
+                : "border-sky-500/35 hover:border-sky-500 dark:border-sky-500/30 dark:hover:border-sky-400 hover:shadow-[0_24px_48px_-12px_rgba(14,165,233,0.28)]"
                 }`}
             >
+              {/* Top Accent Hairline */}
               <div
-                className={`absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500 ${isRoad
-                  ? "from-amber-500/15 via-orange-500/10 to-transparent"
-                  : "from-sky-500/15 via-cyan-500/10 to-transparent"
+                className={`h-1 w-full bg-gradient-to-r ${isRoad
+                  ? "from-amber-500 via-orange-500 to-red-500"
+                  : "from-sky-500 via-cyan-500 to-blue-600"
                   }`}
               />
 
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-3">
+              {/* Subtle Hover Sheen Sweep */}
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20" />
+
+              {/* Cover Image Banner */}
+              <div className="relative w-full h-40 sm:h-[172px] overflow-hidden bg-zinc-950 border-b border-gray-100 dark:border-white/10">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                  onError={(e) => {
+                    if (item.fallbackImage && e.currentTarget.src !== item.fallbackImage) {
+                      e.currentTarget.src = item.fallbackImage;
+                    }
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/15 pointer-events-none" />
+
+                {/* Bottom-Left Icon + Domain Title Overlay */}
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-center gap-3">
                   <div
-                    className={`w-11 h-11 rounded-2xl bg-gradient-to-br text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 ${isRoad
-                      ? "from-amber-500 via-orange-500 to-red-500 shadow-orange-500/30"
-                      : "from-sky-500 via-cyan-500 to-blue-600 shadow-sky-500/30"
+                    className={`w-10 h-10 rounded-xl bg-gradient-to-br text-white flex items-center justify-center shadow-lg border border-white/30 shrink-0 group-hover:scale-110 transition-transform duration-300 ${isRoad
+                      ? "from-amber-500 via-orange-500 to-red-500"
+                      : "from-sky-500 via-cyan-500 to-blue-600"
                       }`}
                   >
                     {isRoad ? <Compass className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
                   </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold border ${isRoad
-                      ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30"
-                      : "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/30"
-                      }`}
-                  >
-                    <span className={`w-2 h-2 rounded-full animate-pulse ${isRoad ? "bg-amber-500" : "bg-sky-500"}`} />
-                    <span>{item.badge}</span>
-                  </span>
-                </div>
-
-                <h2
-                  className={`text-lg sm:text-xl font-extrabold text-gray-900 dark:text-white mb-1.5 transition-colors ${isRoad
-                    ? "group-hover:text-amber-600 dark:group-hover:text-amber-400"
-                    : "group-hover:text-sky-600 dark:group-hover:text-sky-400"
-                    }`}
-                >
-                  {item.title}
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
-                  {item.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 mb-3">
-                  {item.pills.map((pill, i) => (
-                    <span
-                      key={i}
-                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-white/5 border border-gray-200/80 dark:border-white/10 text-gray-700 dark:text-gray-300 transition-colors ${isRoad ? "group-hover:border-amber-400/40" : "group-hover:border-sky-400/40"
-                        }`}
-                    >
-                      {pill}
-                    </span>
-                  ))}
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-sm leading-none">
+                      {item.title}
+                    </h2>
+                    <p className="text-[11px] font-medium text-white/80 mt-0.5">
+                      Interactive Video Series
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-gray-100 dark:border-white/10 flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
-                  {item.footerLabel}
-                </span>
+              {/* Short Description + CTA */}
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+                <p className="text-xs sm:text-[13px] text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-2">
+                  {item.description}
+                </p>
+
                 <div
-                  className={`inline-flex items-center gap-2 font-bold text-xs sm:text-sm group-hover:translate-x-1 transition-all ${isRoad
-                    ? "text-amber-600 dark:text-amber-400 group-hover:text-amber-700 dark:group-hover:text-amber-300"
-                    : "text-sky-600 dark:text-sky-400 group-hover:text-sky-700 dark:group-hover:text-sky-300"
+                  className={`inline-flex w-full items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all duration-250 ${isRoad
+                    ? "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/25 group-hover:bg-gradient-to-r group-hover:from-amber-500 group-hover:to-orange-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-orange-500/25"
+                    : "text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25 group-hover:bg-gradient-to-r group-hover:from-sky-500 group-hover:to-blue-600 group-hover:text-white group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-sky-500/25"
                     }`}
                 >
                   <span>{item.ctaLabel}</span>
@@ -745,10 +732,6 @@ const OurApproachShowcase = () => {
   const currentPptId = searchParams.get("ppt") || searchParams.get("wph_id"); // '11', '19', '1', etc. | null
 
   const isSelectingTechnicalDomain = currentCategory === "technical" && !currentDomain;
-  const isViewingPlaylistsGrid = Boolean(
-    (currentCategory === "technical" && currentDomain) ||
-    (currentCategory && currentCategory !== "technical")
-  );
 
   useEffect(() => {
     if (!currentPptId) {
@@ -812,12 +795,14 @@ const OurApproachShowcase = () => {
     );
   }
 
-  // Tier 1 & Technical Domain Picker fit cleanly; Tier 2 (playlist cards grid) scrolls naturally
+  // Tier 1 & Tier 1.5 (Road/Bridge) fit cleanly on one desktop screen; Tier 2 (playlist cards) scrolls naturally
   return (
     <div
-      className={`min-h-screen bg-stone-100 dark:bg-black text-gray-800 dark:text-white transition-colors duration-300 px-4 sm:px-6 lg:px-8 flex flex-col relative ${isViewingPlaylistsGrid
-        ? "justify-start pt-[90px] sm:pt-24 pb-16 overflow-y-auto"
-        : "lg:h-screen lg:max-h-screen lg:overflow-hidden justify-center pt-20 pb-4"
+      className={`min-h-screen bg-stone-100 dark:bg-black text-gray-800 dark:text-white transition-colors duration-300 px-4 sm:px-6 lg:px-8 flex flex-col relative ${!currentCategory
+        ? "lg:h-screen lg:max-h-screen lg:overflow-hidden justify-center pt-20 pb-4"
+        : isSelectingTechnicalDomain
+          ? "lg:h-screen lg:max-h-screen lg:overflow-hidden justify-start pt-[84px] sm:pt-[88px] pb-4"
+          : "justify-start pt-[96px] sm:pt-28 pb-12 overflow-y-auto"
         }`}
     >
       {/* Background Decorative Ambient Glow */}
@@ -825,7 +810,7 @@ const OurApproachShowcase = () => {
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-amber-500/10 via-orange-500/5 to-transparent rounded-full blur-3xl opacity-60 dark:opacity-30" />
       </div>
 
-      <div className={`relative z-10 w-full flex flex-col ${isViewingPlaylistsGrid ? "justify-start" : "justify-center"}`}>
+      <div className={`relative z-10 w-full flex flex-col ${currentCategory ? "justify-start" : "justify-center"}`}>
         {/* Tier 1.5: Road vs Bridge Domain Picker (when Technical is clicked without a domain) */}
         {isSelectingTechnicalDomain ? (
           <TechnicalDomainsLanding

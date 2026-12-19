@@ -1548,14 +1548,13 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                   ? "w-24 sm:w-28 md:w-32 h-[44px] sm:h-[48px] border-2 border-orange-500 ring-2 ring-orange-500/50 shadow-[0_0_18px_rgba(249,115,22,0.5)] z-20 opacity-100 scale-105"
                   : "w-20 sm:w-24 md:w-28 h-[38px] sm:h-[42px] border border-gray-300 dark:border-white/15 opacity-70 hover:opacity-100 hover:border-gray-400 dark:hover:border-white/30"
                   }`}
-                title={`Slide ${index + 1}: ${slide.title} (${slide.type === 2 ? "Video" : "Image"})`}
               >
                 {slide.type === 2 ? (
                   <div className="w-full h-full bg-neutral-900 relative flex items-center justify-center overflow-hidden">
                     {getVideoPosterUrl(slide) ? (
                       <img
                         src={getVideoPosterUrl(slide)}
-                        alt={slide.title}
+                        alt={slide.title || `Video ${index + 1}`}
                         draggable={false}
                         className="w-full h-full object-cover pointer-events-none select-none"
                         loading="eager"
@@ -1580,7 +1579,7 @@ const Methodology = ({ pptId: pptIdProp = null, onBack = null, backButtonLabel =
                 ) : (
                   <img
                     src={slide.location}
-                    alt={slide.title}
+                    alt={slide.title || `Slide ${index + 1}`}
                     draggable={false}
                     className="w-full h-full object-cover select-none pointer-events-none"
                     loading="eager"
